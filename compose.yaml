@@ -1,0 +1,14 @@
+services:
+  grain-silo-feats:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: grain-silo-feats-6108
+    ports:
+      - "18808:8000"
+    environment:
+      PYTHONPATH: /app/src
+      GRAIN_SILO_DB_PATH: /app/data/grain_silo_feats.sqlite3
+      GRAIN_SILO_AUDIT_DIR: /app/data/audit_frames
+      GRAIN_SILO_CONTRACT_CONFIG: /app/configs/silo_feature_contracts.json
+    restart: unless-stopped

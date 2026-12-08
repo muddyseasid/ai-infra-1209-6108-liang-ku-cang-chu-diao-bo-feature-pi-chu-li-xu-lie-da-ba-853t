@@ -1,0 +1,144 @@
+{
+  "decision_epoch": 1733457600,
+  "window_sec": 3600,
+  "source_version": "v1",
+  "silos": [
+    {
+      "silo_id": "SL-NE-001",
+      "depot_id": "DEPOT-HRB-01",
+      "climate_zone": "northeast_cold",
+      "grain_type": "corn",
+      "capacity_tons": 6000.0,
+      "high_risk_label": 0
+    },
+    {
+      "silo_id": "SL-NE-002",
+      "depot_id": "DEPOT-HRB-01",
+      "climate_zone": "northeast_cold",
+      "grain_type": "corn",
+      "capacity_tons": 5800.0,
+      "high_risk_label": 1
+    },
+    {
+      "silo_id": "SL-NC-003",
+      "depot_id": "DEPOT-ZZ-02",
+      "climate_zone": "north_china_plain",
+      "grain_type": "wheat",
+      "capacity_tons": 7200.0,
+      "high_risk_label": 0
+    },
+    {
+      "silo_id": "SL-SC-004",
+      "depot_id": "DEPOT-WH-03",
+      "climate_zone": "middle_yangtze_humid",
+      "grain_type": "rice",
+      "capacity_tons": 4500.0,
+      "high_risk_label": 1
+    },
+    {
+      "silo_id": "SL-SC-005",
+      "depot_id": "DEPOT-WH-03",
+      "climate_zone": "middle_yangtze_humid",
+      "grain_type": "rice",
+      "capacity_tons": 4500.0,
+      "high_risk_label": 0
+    }
+  ],
+  "telemetry_events": [
+    {
+      "event_id": "EVT-1001",
+      "silo_id": "SL-NE-001",
+      "depot_id": "DEPOT-HRB-01",
+      "event_epoch": 1733454000,
+      "ingested_epoch": 1733454020,
+      "temp_celsius": 14.2,
+      "moisture_pct": 13.1,
+      "pest_per_kg": 0.2,
+      "stock_tons": 5120.0
+    },
+    {
+      "event_id": "EVT-1002",
+      "silo_id": "SL-NE-001",
+      "depot_id": "DEPOT-HRB-01",
+      "event_epoch": 1733455800,
+      "ingested_epoch": 1733455810,
+      "temp_celsius": 14.6,
+      "moisture_pct": 13.3,
+      "pest_per_kg": 0.3,
+      "stock_tons": 5120.0
+    },
+    {
+      "event_id": "EVT-1003",
+      "silo_id": "SL-NE-001",
+      "depot_id": "DEPOT-HRB-01",
+      "event_epoch": 1733457600,
+      "ingested_epoch": 1733457605,
+      "temp_celsius": 29.8,
+      "moisture_pct": 16.9,
+      "pest_per_kg": 9.5,
+      "stock_tons": 4900.0
+    },
+    {
+      "event_id": "EVT-1004",
+      "silo_id": "SL-NE-002",
+      "depot_id": "DEPOT-HRB-01",
+      "event_epoch": 1733454600,
+      "ingested_epoch": 1733454615,
+      "temp_celsius": 16.8,
+      "moisture_pct": 14.4,
+      "pest_per_kg": 1.4,
+      "stock_tons": 4890.0
+    },
+    {
+      "event_id": "EVT-1005",
+      "silo_id": "SL-NC-003",
+      "depot_id": "DEPOT-ZZ-02",
+      "event_epoch": 1733455100,
+      "ingested_epoch": 1733455110,
+      "temp_celsius": 21.4,
+      "moisture_pct": 12.6,
+      "pest_per_kg": 0.5,
+      "stock_tons": 6400.0
+    },
+    {
+      "event_id": "EVT-1006",
+      "silo_id": "SL-SC-004",
+      "depot_id": "DEPOT-WH-03",
+      "event_epoch": 1733456200,
+      "ingested_epoch": 1733456212,
+      "temp_celsius": 24.1,
+      "moisture_pct": 14.8,
+      "pest_per_kg": 2.1,
+      "stock_tons": 3920.0
+    }
+  ],
+  "lab_inspections": [
+    {
+      "inspection_id": "LAB-201",
+      "silo_id": "SL-NE-002",
+      "sampled_at_epoch": 1733451000,
+      "available_at_epoch": 1733455200,
+      "moisture_pct": 14.6,
+      "outbound_label": false,
+      "quality_grade": "grade_2"
+    },
+    {
+      "inspection_id": "LAB-202-FUTURE",
+      "silo_id": "SL-NE-002",
+      "sampled_at_epoch": 1733454800,
+      "available_at_epoch": 1733461200,
+      "moisture_pct": 18.9,
+      "outbound_label": true,
+      "quality_grade": "rejected"
+    },
+    {
+      "inspection_id": "LAB-203-FUTURE-OUTBOUND",
+      "silo_id": "SL-SC-004",
+      "sampled_at_epoch": 1733458000,
+      "available_at_epoch": 1733465000,
+      "moisture_pct": 19.4,
+      "outbound_label": true,
+      "quality_grade": "spoilage_alert"
+    }
+  ]
+}

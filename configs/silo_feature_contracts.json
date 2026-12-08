@@ -1,0 +1,86 @@
+{
+  "default_version": "v1",
+  "supported_versions": ["v1", "v2"],
+  "contracts": {
+    "v1": {
+      "version": "v1",
+      "description": "粮库调拨推荐第一代特征契约（百分数含水率、公吨储量、3档温度分箱）",
+      "field_names": {
+        "grain_temp_c": "temp_celsius",
+        "moisture_value": "moisture_pct",
+        "pest_density": "pest_per_kg",
+        "stock_mass": "stock_tons",
+        "temp_bucket": "temp_grade_v1",
+        "moisture_bucket": "moisture_grade_v1"
+      },
+      "units": {
+        "moisture": "percent",
+        "stock_mass": "ton"
+      },
+      "scales": {
+        "moisture_to_canonical_pct": 1.0,
+        "stock_to_canonical_tons": 1.0
+      },
+      "bucket_edges": {
+        "grain_temp_c": [15.0, 25.0],
+        "moisture_pct": [12.5, 14.5]
+      },
+      "ood_thresholds": {
+        "z_energy_limit": 12.0,
+        "abs_z_clip": 4.5,
+        "physical_bounds": {
+          "grain_temp_c": [-25.0, 65.0],
+          "moisture_pct": [5.0, 32.0],
+          "pest_per_kg": [0.0, 200.0],
+          "stock_tons": [0.0, 50000.0]
+        }
+      },
+      "global_prior": {
+        "grain_temp_c": 18.5,
+        "moisture_pct": 13.2,
+        "pest_per_kg": 0.8,
+        "stock_tons": 4200.0
+      }
+    },
+    "v2": {
+      "version": "v2",
+      "description": "粮库调拨推荐第二代特征契约（千分比含水率、公斤储量、5档精细温湿分箱）",
+      "field_names": {
+        "grain_temp_c": "core_temp_c",
+        "moisture_value": "moisture_permille",
+        "pest_density": "pest_density_idx",
+        "stock_mass": "stock_kg",
+        "temp_bucket": "thermal_band_v2",
+        "moisture_bucket": "humidity_band_v2"
+      },
+      "units": {
+        "moisture": "permille",
+        "stock_mass": "kilogram"
+      },
+      "scales": {
+        "moisture_to_canonical_pct": 0.1,
+        "stock_to_canonical_tons": 0.001
+      },
+      "bucket_edges": {
+        "grain_temp_c": [10.0, 18.0, 24.0, 30.0],
+        "moisture_pct": [11.5, 13.0, 14.0, 15.5]
+      },
+      "ood_thresholds": {
+        "z_energy_limit": 10.5,
+        "abs_z_clip": 4.0,
+        "physical_bounds": {
+          "grain_temp_c": [-25.0, 65.0],
+          "moisture_pct": [5.0, 32.0],
+          "pest_per_kg": [0.0, 200.0],
+          "stock_tons": [0.0, 50000.0]
+        }
+      },
+      "global_prior": {
+        "grain_temp_c": 18.2,
+        "moisture_pct": 13.0,
+        "pest_per_kg": 0.6,
+        "stock_tons": 4500.0
+      }
+    }
+  }
+}

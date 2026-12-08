@@ -1,0 +1,53 @@
+{
+  "decision_epoch": 1733457600,
+  "window_sec": 3600,
+  "source_version": "v1",
+  "silos": [
+    {
+      "silo_id": "SL-DIRTY-01",
+      "depot_id": "DEPOT-HRB-01",
+      "climate_zone": "northeast_cold",
+      "grain_type": "corn",
+      "capacity_tons": 5000.0,
+      "high_risk_label": 0
+    },
+    {
+      "silo_id": "SL-OFFLINE-DEPOT",
+      "depot_id": "DEPOT-HRB-01",
+      "climate_zone": "northeast_cold",
+      "grain_type": "corn",
+      "capacity_tons": 5000.0,
+      "high_risk_label": 0
+    },
+    {
+      "silo_id": "SL-OFFLINE-ZONE",
+      "depot_id": "DEPOT-GZ-09",
+      "climate_zone": "south_coastal_warm",
+      "grain_type": "rice",
+      "capacity_tons": 3500.0,
+      "high_risk_label": 0
+    },
+    {
+      "silo_id": "SL-COLD-NEW",
+      "depot_id": "DEPOT-XJ-99",
+      "climate_zone": "unknown_arid_plateau",
+      "grain_type": "wheat",
+      "capacity_tons": 4000.0,
+      "high_risk_label": 0
+    }
+  ],
+  "telemetry_events": [
+    {
+      "event_id": "EVT-SPIKE-901",
+      "silo_id": "SL-DIRTY-01",
+      "depot_id": "DEPOT-HRB-01",
+      "event_epoch": 1733455000,
+      "ingested_epoch": 1733455005,
+      "temp_celsius": 182.5,
+      "moisture_pct": 88.0,
+      "pest_per_kg": 9999.0,
+      "stock_tons": 5000.0
+    }
+  ],
+  "lab_inspections": []
+}

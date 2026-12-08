@@ -1,0 +1,14 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grain-silo-feats"
+version = "0.1.0"
+description = "Online feature contract compatibility and sensor outage fallback engine for grain silo transfer recommendation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+grain-silo-feats = "grain_silo_feats.cli:main"
