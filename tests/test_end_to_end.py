@@ -164,6 +164,135 @@ class TestEndToEnd(unittest.TestCase):
         self.assertTrue(output["storage_health"]["degraded_storage"])
         self.assertTrue(output["coverage_metrics"]["empty_active_sensors"])
 
+    def test_sparse_window_cutoff_marker_shrinkage_and_recovery_across_frames(self) -> None:
+        app = create_app(db_path=self.db_path, audit_dir=self.audit_dir)
+        decision = 1_733_457_600
+        window = 3600
+        silos = [
+            {
+                "silo_id": "SL-SPARSE",
+                "depot_id": "DEPOT-HRB-01",
+                "climate_zone": "northeast_cold",
+                "grain_type": "corn",
+                "capacity_tons": 5000.0,
+                "high_risk_label": 0,
+            },
+            {
+                "silo_id": "SL-DENSE",
+                "depot_id": "DEPOT-HRB-01",
+                "climate_zone": "northeast_cold",
+                "grain_type": "corn",
+                "capacity_tons": 5000.0,
+                "high_risk_label": 0,
+            },
+        ]
+
+        # Frame A: SL-SPARSE contributes a single elevated in-range reading inside the window.
+        frame_a_events = [
+            {
+                "event_id": "EVT-SPARSE-1",
+                "silo_id": "SL-SPARSE",
+                "depot_id": "DEPOT-HRB-01",
+                "event_epoch": decision - 900,
+                "ingested_epoch": decision - 890,
+                "temp_celsius": 34.0,
+                "moisture_pct": 16.0,
+                "pest_per_kg": 3.0,
+                "stock_tons": 4800.0,
+            },
+        ]
+        # SL-DENSE contributes three well-spread readings -> full online.
+        for idx, offset in enumerate((2700, 1800, 600)):
+            frame_a_events.append(
+                {
+                    "event_id": f"EVT-DENSE-{idx}",
+                    "silo_id": "SL-DENSE",
+                    "depot_id": "DEPOT-HRB-01",
+                    "event_epoch": decision - offset,
+                    "ingested_epoch": decision - offset + 5,
+                    "temp_celsius": 17.0 + idx * 0.2,
+                    "moisture_pct": 13.2,
+                    "pest_per_kg": 0.5,
+                    "stock_tons": 4900.0,
+                }
+            )
+
+        req_a = {
+            "decision_epoch": decision,
+            "window_sec": window,
+            "silos": silos,
+            "telemetry_events": frame_a_events,
+            "lab_inspections": [],
+            "regional_baselines": self.baselines,
+        }
+        st_a, frame_a = app.dispatch("POST", "/api/features/frame", req_a)
+        self.assertEqual(st_a, 200)
+        entries_a = {e["silo_id"]: e for e in frame_a["entries"]}
+
+        sparse_a = entries_a["SL-SPARSE"]
+        dense_a = entries_a["SL-DENSE"]
+        # Cutoff marker and intermittent downgrade are delivered on the sparse silo.
+        self.assertEqual(sparse_a["stream_state"], "intermittent")
+        self.assertTrue(sparse_a["stream_cutoff"])
+        self.assertEqual(sparse_a["observed_event_count"], 1)
+        self.assertEqual(sparse_a["fallback_tier"], "partial_shrinkage_climate")
+        # The single 34C reading is shrunk 1/3 observation + 2/3 zone baseline (14.8C).
+        self.assertAlmostEqual(sparse_a["external_fields"]["temp_celsius"], (34.0 + 2.0 * 14.8) / 3.0, places=5)
+        self.assertLess(sparse_a["external_fields"]["temp_celsius"], 34.0)
+        # The dense silo stays fully online with no cutoff.
+        self.assertEqual(dense_a["stream_state"], "online")
+        self.assertFalse(dense_a["stream_cutoff"])
+        self.assertEqual(dense_a["observed_event_count"], 3)
+
+        # Coverage metrics expose the stream-state breakdown.
+        metrics_a = frame_a["coverage_metrics"]
+        self.assertEqual(metrics_a["online_count"], 1)
+        self.assertEqual(metrics_a["intermittent_count"], 1)
+        self.assertEqual(metrics_a["offline_count"], 0)
+        self.assertEqual(metrics_a["stream_cutoff_count"], 1)
+        self.assertEqual(metrics_a["live_healthy_count"], 1)
+
+        # Frame B: the probe recovers with three readings in the next window -> back online.
+        decision_b = decision + window
+        frame_b_events = []
+        for idx, offset in enumerate((2700, 1800, 600)):
+            frame_b_events.append(
+                {
+                    "event_id": f"EVT-SPARSE-R-{idx}",
+                    "silo_id": "SL-SPARSE",
+                    "depot_id": "DEPOT-HRB-01",
+                    "event_epoch": decision_b - offset,
+                    "ingested_epoch": decision_b - offset + 5,
+                    "temp_celsius": 20.0 + idx * 0.1,
+                    "moisture_pct": 13.4,
+                    "pest_per_kg": 0.7,
+                    "stock_tons": 4850.0,
+                }
+            )
+        req_b = {
+            "decision_epoch": decision_b,
+            "window_sec": window,
+            "silos": silos,
+            "telemetry_events": frame_b_events,
+            "lab_inspections": [],
+            "regional_baselines": self.baselines,
+        }
+        st_b, frame_b = app.dispatch("POST", "/api/features/frame", req_b)
+        self.assertEqual(st_b, 200)
+        sparse_b = next(e for e in frame_b["entries"] if e["silo_id"] == "SL-SPARSE")
+        self.assertEqual(sparse_b["stream_state"], "online")
+        self.assertFalse(sparse_b["stream_cutoff"])
+        self.assertEqual(sparse_b["fallback_tier"], "live_sensor")
+        self.assertEqual(sparse_b["observed_event_count"], 3)
+
+        # Old frame A remains immutable: re-read the persisted JSON snapshot and compare.
+        persisted_a = app.audit.load_persisted_frame_json(frame_a["frame_id"])
+        self.assertIsNotNone(persisted_a)
+        self.assertEqual(persisted_a["entries"], frame_a["entries"])
+        persisted_sparse = next(e for e in persisted_a["entries"] if e["silo_id"] == "SL-SPARSE")
+        self.assertEqual(persisted_sparse["stream_state"], "intermittent")
+        self.assertTrue(persisted_sparse["stream_cutoff"])
+
     def test_cli_build_upgrade_rollback_inspect_flow(self) -> None:
         common = ["--db-path", str(self.db_path), "--audit-dir", str(self.audit_dir)]
         buf = io.StringIO()

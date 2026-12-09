@@ -7,6 +7,15 @@ from typing import Any
 
 from grain_silo_feats.schema_bridge_v1v2.contracts import CanonicalSiloMetrics
 
+#: Trust boundary for sparse-window telemetry: a full-online silo must contribute at least
+#: this many valid (parse-accepted, PIT-eligible) readings inside the decision window.
+FULL_WINDOW_EVENT_THRESHOLD = 3
+
+#: Canonical stream-state labels emitted per silo per decision window.
+STREAM_STATE_ONLINE = "online"
+STREAM_STATE_INTERMITTENT = "intermittent"
+STREAM_STATE_OFFLINE = "offline"
+
 
 @dataclass(frozen=True)
 class SiloMetadata:
@@ -64,6 +73,11 @@ class ResolvedSiloFeatureRow:
     ood_energy: float
     canonical: CanonicalSiloMetrics
     high_risk_label: int
+    stream_state: str = STREAM_STATE_OFFLINE
+    stream_cutoff: bool = False
+    observed_event_count: int = 0
+    observation_weight: float = 1.0
+    baseline_weight: float = 0.0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -77,6 +91,11 @@ class ResolvedSiloFeatureRow:
             "ood_energy": round(self.ood_energy, 6),
             "canonical": self.canonical.as_dict(),
             "high_risk_label": self.high_risk_label,
+            "stream_state": self.stream_state,
+            "stream_cutoff": self.stream_cutoff,
+            "observed_event_count": self.observed_event_count,
+            "observation_weight": round(self.observation_weight, 6),
+            "baseline_weight": round(self.baseline_weight, 6),
         }
 
 
@@ -95,6 +114,10 @@ class FallbackCoverageMetrics:
     empty_active_sensors: bool
     zero_positive_bucket: bool
     tier_counts: dict[str, int]
+    online_count: int = 0
+    intermittent_count: int = 0
+    offline_count: int = 0
+    stream_cutoff_count: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -109,6 +132,10 @@ class FallbackCoverageMetrics:
             "empty_active_sensors": self.empty_active_sensors,
             "zero_positive_bucket": self.zero_positive_bucket,
             "tier_counts": dict(self.tier_counts),
+            "online_count": self.online_count,
+            "intermittent_count": self.intermittent_count,
+            "offline_count": self.offline_count,
+            "stream_cutoff_count": self.stream_cutoff_count,
         }
 
 

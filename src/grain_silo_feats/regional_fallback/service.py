@@ -84,8 +84,9 @@ class RegionalFallbackService:
         scaled_vectors: Iterable[ScaledSiloFeatureVector],
         definition: FeatureContractDefinition,
         raw_climate_baselines: Mapping[str, Any] | None = None,
+        event_count_by_silo: Mapping[str, int] | None = None,
     ) -> FallbackResolutionReport:
-        """Resolve all candidate silos using live -> depot -> climate -> global prior cascade."""
+        """Resolve all candidate silos using live -> sparse shrinkage -> depot -> climate -> prior cascade."""
         typed_silos: list[SiloMetadata] = []
         raw_buffer: list[dict[str, Any]] = []
         for item in silos:
@@ -106,6 +107,7 @@ class RegionalFallbackService:
             scaled_by_silo=scaled_map,
             climate_baselines=baselines,
             definition=definition,
+            event_count_by_silo=event_count_by_silo,
         )
 
     def cached_global_prior(self) -> dict[str, float]:

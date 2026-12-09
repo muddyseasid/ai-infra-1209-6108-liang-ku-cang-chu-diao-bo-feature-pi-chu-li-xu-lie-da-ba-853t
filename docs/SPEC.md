@@ -33,10 +33,28 @@
 
 ## 3. 分级断流兜底优先级
 
-当目标粮仓在当前决策时间窗内缺失传感器读数或部分指标不可用时，按以下顺序逐级回填：
+### 3.1 残缺读数可信边界（断流标记）
+
+每个决策时间窗 `[decision_epoch-window_sec, decision_epoch)` 内，以通过解析与时间点（PIT）守卫的有效读数条数 `event_count` 作为可信边界，整窗满在线基准为 `FULL_WINDOW_EVENT_THRESHOLD = 3`：
+
+| 窗内有效读数 `event_count` | `stream_state` | `stream_cutoff` | 处理路径 |
+| --- | --- | --- | --- |
+| `>= 3` | `online` | `false` | 在线传感器聚合值，走 `live_sensor` |
+| `1 <= n < 3` | `intermittent` | `true` | 残缺收缩路径 `partial_shrinkage_*`，并从库区健康均值中剔除 |
+| `0`（无观测桶） | `offline` | `true` | 全量断流级联兜底 |
+
+- 残缺仓的数值按凸组合向**本仓**基线收缩，保证结果严格落在本仓观测与基线之间：
+  `value = w·本仓观测 + (1-w)·基线`，其中观测权重 `w = event_count / 3`（1 条→1/3，2 条→2/3），基线权重 `1-w` 随结果一并返回。
+- 基线只取**本仓所属气候片区基线**（`partial_shrinkage_climate`），片区基线缺失时退到**全局安全先验**（`partial_shrinkage_global`）；收缩路径不引用同库区其他仓，因此同库其他仓断流或恢复时本仓等级与数值仍可逐帧复现。
+- 统计型高能量离群（`z_energy_exceeded`）但未越物理界的残缺读数仍按收缩处理并保留 `ood_flagged` 告警；仅当出现硬性物理界越界（`physical_bound_breach`，如粮温 190°C）时才丢弃读数、走全量替换级联。
+- 探头在下一帧恢复到 `>= 3` 条读数即回到 `online` 在线路径；已落盘的历史帧保持原样不可变。
+
+### 3.2 全量断流兜底优先级
+
+当目标粮仓在当前决策时间窗内缺失传感器读数（`offline`）或触发硬性物理界越界替换时，按以下顺序逐级回填：
 
 1. `live_sensor`：当前窗内有效在线传感器聚合值（优先级最高）；
-2. `depot_mean`：同库区 (`depot_id`) 内其他在线健康粮仓均值；
+2. `depot_mean`：同库区 (`depot_id`) 内其他**满在线、非离群健康**粮仓均值（残缺仓不参与均值）；
 3. `climate_baseline`：同气候片区 (`climate_zone`) 历史基线；
 4. `global_prior`：当前活跃契约声明的全局安全先验。
 

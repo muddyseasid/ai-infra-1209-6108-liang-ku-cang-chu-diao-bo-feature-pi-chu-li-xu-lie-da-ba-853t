@@ -36,6 +36,8 @@ def compute_transfer_priority_score(
 
     Higher moisture, warmer grain temperature, and elevated pest density increase outbound
     transfer urgency; fallback or OOD rows apply a calibrated confidence dampening factor.
+    Sparse-window (intermittent) rows inherit a dedicated dampening so a single elevated
+    reading cannot push a stream-cutoff silo to the front of the dispatch ranking.
     """
     z_temp = float(clipped_z.get("grain_temp_c", 0.0))
     z_moist = float(clipped_z.get("moisture_pct", 0.0))
@@ -49,7 +51,17 @@ def compute_transfer_priority_score(
 
     confidence_weight = 1.0
     if row.fallback_applied:
-        confidence_weight = 0.85 if row.fallback_tier == "depot_mean" else 0.72
+        if row.fallback_tier == "depot_mean":
+            confidence_weight = 0.85
+        elif row.fallback_tier in (
+            "partial_shrinkage_climate",
+            "partial_shrinkage_global",
+        ):
+            # Partial readings carry less trust than a full depot consensus, but the surviving
+            # real-heating signal is not fully erased (weight stays above the pure-fallback 0.72).
+            confidence_weight = 0.78
+        else:
+            confidence_weight = 0.72
     if row.ood_flagged:
         confidence_weight *= 0.80
 
@@ -110,6 +122,11 @@ def assemble_and_persist_frame(
                 ood_flagged=row.ood_flagged,
                 ood_energy=row.ood_energy,
                 transfer_priority_score=priority,
+                stream_state=row.stream_state,
+                stream_cutoff=row.stream_cutoff,
+                observed_event_count=row.observed_event_count,
+                observation_weight=row.observation_weight,
+                baseline_weight=row.baseline_weight,
             )
         )
 

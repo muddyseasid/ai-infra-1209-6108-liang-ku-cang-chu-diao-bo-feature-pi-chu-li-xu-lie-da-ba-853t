@@ -147,6 +147,10 @@ class GrainSiloFeatureApp:
             raw_inspections=lab_inspections,
             decision_epoch=decision_epoch,
         )
+        # Trust boundary: count parse-accepted, PIT-eligible readings per silo in this window.
+        event_count_by_silo = {
+            obs.silo_id: obs.sensor_event_count for obs in pit_report.observations
+        }
         live_bridged = self.bridge.bridge_observations(
             observations=pit_report.observations,
             target_definition=definition,
@@ -169,6 +173,7 @@ class GrainSiloFeatureApp:
             scaled_vectors=live_scaled,
             definition=definition,
             raw_climate_baselines=climate_zones or {},
+            event_count_by_silo=event_count_by_silo,
         )
 
         final_bridged_by_silo = {}

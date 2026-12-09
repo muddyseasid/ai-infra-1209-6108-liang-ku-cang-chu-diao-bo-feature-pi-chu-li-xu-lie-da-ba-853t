@@ -23,6 +23,11 @@ class MaterializedSiloFrameEntry:
     ood_flagged: bool
     ood_energy: float
     transfer_priority_score: float
+    stream_state: str = "offline"
+    stream_cutoff: bool = False
+    observed_event_count: int = 0
+    observation_weight: float = 1.0
+    baseline_weight: float = 0.0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -39,6 +44,11 @@ class MaterializedSiloFrameEntry:
             "ood_flagged": self.ood_flagged,
             "ood_energy": round(self.ood_energy, 6),
             "transfer_priority_score": round(self.transfer_priority_score, 6),
+            "stream_state": self.stream_state,
+            "stream_cutoff": self.stream_cutoff,
+            "observed_event_count": self.observed_event_count,
+            "observation_weight": round(self.observation_weight, 6),
+            "baseline_weight": round(self.baseline_weight, 6),
         }
 
 
